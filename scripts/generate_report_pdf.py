@@ -86,7 +86,7 @@ def generate_pdf():
     story.append(Paragraph('A Retrieval-Augmented Generation (RAG) System for Campus Recruitment Support', ParagraphStyle('SubSub', parent=title_style, fontSize=12.5, leading=16, spaceAfter=10)))
 
     story.append(Paragraph('<b>Project Report (Prototype Stage) for UCS503P</b>', subtitle_style))
-    story.append(Paragraph('Submitted to: <b>Dr. Paramveer Sandhu</b>', author_style))
+    story.append(Paragraph('Submitted to: <b>Dr. Shivani Mahendru</b>', author_style))
     story.append(Paragraph('<b>Oshish Madhan</b> (omadhan_be24@thapar.edu)<br/>Department of Computer Science and Engineering<br/>Thapar Institute of Engineering and Technology', author_style))
     story.append(Paragraph('<b>Technology Stack:</b> Java 21, Spring Boot 3, Apache Maven, Apache Lucene, Google Gemini, React & TypeScript', author_style))
 

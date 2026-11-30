@@ -109,7 +109,7 @@ def create_deck():
     pc3.font.color.rgb = TEXT_MUTED
 
     pc4 = tf_c.add_paragraph()
-    pc4.text = "Submitted To: Dr. Paramveer Sandhu | Tech Stack: Java (Spring Boot 3 + Maven) & React"
+    pc4.text = "Submitted To: Dr. Shivani Mahendru | Tech Stack: Java (Spring Boot 3 + Maven) & React"
     pc4.font.name = "Arial"
     pc4.font.size = Pt(13)
     pc4.font.bold = True
