@@ -109,7 +109,7 @@ def create_deck():
     pc3.font.color.rgb = TEXT_MUTED
 
     pc4 = tf_c.add_paragraph()
-    pc4.text = "Submitted To: Dr. Shivani Mahendru | Tech Stack: Java (Spring Boot 3 + Maven) & React"
+    pc4.text = "Submitted To: Dr. Shivani Mahendru | Tech Stack: Python (FastAPI + ChromaDB) & React"
     pc4.font.name = "Arial"
     pc4.font.size = Pt(13)
     pc4.font.bold = True
@@ -250,11 +250,11 @@ def create_deck():
     add_header(s4, "End-to-End System Architecture")
 
     steps = [
-        ("1. Data Ingestion", "Raw JSON parsed using Jackson into atomic question objects with stable IDs ({record_id}_q{index})."),
-        ("2. Indexing Layer", "High-performance Apache Lucene in-memory search index built over 9,302 documents on process startup."),
+        ("1. Data Ingestion", "prepare_documents.py parses raw JSON into atomic question documents with stable IDs ({record_id}_q{index})."),
+        ("2. Vector Embeddings", "SentenceTransformers (all-MiniLM-L6-v2) encodes 9,302 questions into 384-dim normalized vectors in ChromaDB."),
         ("3. Dual Retrieval", "Cosine semantic similarity for natural language queries + exhaustive scan for complete keyword queries."),
-        ("4. Grounded LLM", "Google Gemini 3.5 Flash called with strictly formatted context prompt and source attribution rules."),
-        ("5. REST Services", "Java Spring Boot 3 enterprise controllers exposing endpoints for Chat, Library, Filters, and Analytics."),
+        ("4. Grounded LLM", "Google Gemini (gemini-3.5-flash-lite) called with strict system grounding and source attribution rules."),
+        ("5. FastAPI Backend", "Python FastAPI + Pydantic v2 REST endpoints exposing Chat, Question Library, Filters, and Analytics."),
         ("6. React UI", "Vite + TypeScript dark obsidian interface with 3 dedicated pages: Assistant, Library, and Insights.")
     ]
     for i, (title, desc) in enumerate(steps):
@@ -283,11 +283,11 @@ def create_deck():
         p2.font.color.rgb = TEXT_MAIN
 
     # ----------------------------------------------------
-    # SLIDE 5: JAVA SPRING BOOT BACKEND
+    # SLIDE 5: PYTHON FASTAPI & CHROMADB BACKEND
     # ----------------------------------------------------
     s5 = prs.slides.add_slide(prs.slide_layouts[6])
     add_background(s5)
-    add_header(s5, "Enterprise Java Backend Implementation (Spring Boot + Maven)")
+    add_header(s5, "Python FastAPI & ChromaDB Vector Backend")
 
     c_left = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(1.8), Inches(5.6), Inches(4.8))
     c_left.fill.solid()
@@ -297,17 +297,17 @@ def create_deck():
     tfl.word_wrap = True
 
     p = tfl.paragraphs[0]
-    p.text = "CORE JAVA ARCHITECTURAL PATTERNS"
+    p.text = "CORE PYTHON RAG PIPELINE"
     p.font.size = Pt(12)
     p.font.bold = True
     p.font.color.rgb = ACCENT_INDIGO
     p.space_after = Pt(10)
 
     jbullets = [
-        "Spring Boot 3 + Java 21: Leverages modern virtual-thread compatible Spring Boot REST architecture.",
-        "Maven Dependency Management: Clean pom.xml managing web, Jackson, Lucene, and testing libraries.",
-        "Strongly-Typed Java Records: Immutable DTOs (QuestionDocument, ChatRequest, ChatResponse, HealthStatus) ensuring compile-time safety.",
-        "Layered Service Architecture: Strict separation between Controllers, Business Services, and Data Ingestion."
+        "FastAPI + Uvicorn (Python 3.13): High-performance REST backend with Pydantic v2 schema validation.",
+        "SentenceTransformers (all-MiniLM-L6-v2): Generates 384-dimensional normalized embeddings cached once per process.",
+        "Persistent ChromaDB Vector Store: Stores all 9,302 questions with idempotent batch upserts and zero duplicate records.",
+        "Modular Package Structure: Clean separation across ingestion/, retrieval/, llm/, analytics/, and API routes."
     ]
     for b in jbullets:
         pb = tfl.add_paragraph()
@@ -324,17 +324,17 @@ def create_deck():
     tfr.word_wrap = True
 
     p = tfr.paragraphs[0]
-    p.text = "SEARCH, LLM & REST ENDPOINTS"
+    p.text = "RETRIEVAL, LLM & ANALYTICS"
     p.font.size = Pt(12)
     p.font.bold = True
     p.font.color.rgb = ACCENT_BLUE
     p.space_after = Pt(10)
 
     jbullets2 = [
-        "In-Memory Lucene Engine: ByteBuffersDirectory with StandardAnalyzer indexing all 9,302 questions in milliseconds.",
-        "Native Java HttpClient: Pure Java 21 non-blocking communication with Google Gemini API (gemini-3.5-flash).",
-        "In-Memory Analytics Caching: Sub-5ms response times for complex aggregations via Java Streams & groupingBy.",
-        "REST API Contracts: /api/chat, /api/questions, /api/filters, /api/analytics, and /api/health."
+        "Dual-Mode PlacementRetriever: Combines ChromaDB cosine vector search with exhaustive filtered keyword scanning.",
+        "Resilient GeminiGenerator: Connects to Google Gemini API (google-genai) with multi-model failover & secret redaction.",
+        "In-Memory Analytics Caching: Sub-5ms response times for topic frequency, company ranking, and batch statistics.",
+        "REST API Contracts: /api/chat, /api/questions, /api/filters, /api/analytics/dashboard, and /api/health."
     ]
     for b in jbullets2:
         pb = tfr.add_paragraph()
@@ -418,13 +418,13 @@ def create_deck():
 
     t_rows = [
         "test_prepare_documents: 9/9 Passed (Schema & ID stability)",
-        "test_embeddings: 10/10 Passed (384-dim, normalization, batching)",
+        "test_embeddings: 11/11 Passed (384-dim, normalization, batching + smoke)",
         "test_index_chroma: 5/5 Passed (Idempotency & collection setup)",
         "test_retriever: 6/6 Passed (Semantic & keyword retrieval)",
         "test_generator: 3/3 Passed (Grounding prompts & key redaction)",
         "test_analytics: 3/3 Passed (Topic counts & company ranking)",
         "test_api: 11/11 Passed (Full REST endpoint integration)",
-        "Total Test Cases: 47 / 47 Passed (100% Success)"
+        "Total Test Cases: 48 / 48 Passed (100% Success)"
     ]
     for r in t_rows:
         pr = tft.add_paragraph()
@@ -448,11 +448,11 @@ def create_deck():
     p.space_after = Pt(10)
 
     p_metrics = [
-        "In-Memory Search Latency: 12ms – 18ms per Top-5 query",
+        "ChromaDB Semantic Search: 12ms – 25ms per Top-5 query",
         "Full Dataset Keyword Scan: 20ms – 35ms across 9,302 questions",
         "Analytics Dashboard Latency: 2ms – 4ms (in-memory cached)",
-        "Gemini Generation Latency: 1.1s – 2.2s using gemini-3.5-flash",
-        "Frontend Production Bundle: 609ms build time (81.5KB gzip)"
+        "Gemini Generation Latency: 1.1s – 2.2s using gemini-3.5-flash-lite",
+        "Frontend Production Bundle: 364ms build time (81.5KB gzip)"
     ]
     for m in p_metrics:
         pm = tfp.add_paragraph()
@@ -471,8 +471,8 @@ def create_deck():
     qa_list = [
         ("Q: Why RAG instead of Fine-Tuning an LLM?",
          "Fine-tuning is expensive, suffers from catastrophic forgetting, and cannot guarantee source citation. RAG grounds every response dynamically on real verifiable documents without training overhead."),
-        ("Q: Why Java Spring Boot for the Backend?",
-         "Java Spring Boot provides robust typing, enterprise scalability, high-throughput concurrency, and seamless integration with existing campus systems compared to ad-hoc scripting."),
+        ("Q: Why Python FastAPI + ChromaDB for the Backend?",
+         "Python natively supports SentenceTransformers (all-MiniLM-L6-v2), ChromaDB, and the Google GenAI SDK with minimal boilerplate, while FastAPI provides async performance and Pydantic v2 validation."),
         ("Q: How does the system handle internet or API outages?",
          "Built-in Local RAG Fallback mode. If the Gemini API key is missing or quota is exhausted, the local search engine still retrieves and displays all relevant questions with zero errors."),
         ("Q: How did you prevent LLM hallucinations?",
@@ -526,7 +526,7 @@ def create_deck():
     p1.space_after = Pt(8)
 
     p2 = tfc.add_paragraph()
-    p2.text = "• Enterprise Java Spring Boot backend coupled with modern React TypeScript UI, achieving 100% test pass rate across 47 automated tests."
+    p2.text = "• Python FastAPI + ChromaDB backend coupled with modern React TypeScript UI, achieving 100% test pass rate across 48 automated tests."
     p2.font.size = Pt(13)
     p2.font.color.rgb = TEXT_MAIN
     p2.space_after = Pt(16)

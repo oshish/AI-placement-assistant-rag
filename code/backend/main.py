@@ -156,7 +156,7 @@ def health_check() -> Dict[str, Any]:
         "collection_count": count,
         "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
         "gemini_model": generator.model_name,
-        "gemini_configured": generator.api_key is not None,
+        "gemini_configured": generator.is_configured(),
     }
 
 

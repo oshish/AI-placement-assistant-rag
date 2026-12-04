@@ -21,7 +21,13 @@ PROJECT_ROOT = BACKEND_DIR.parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 load_dotenv(BACKEND_DIR / ".env")
 
-DEFAULT_GEMINI_MODEL: str = os.getenv("GEMINI_MODEL_NAME", "gemini-3.5-flash")
+DEFAULT_GEMINI_MODEL: str = os.getenv("GEMINI_MODEL_NAME", "gemini-3.5-flash-lite")
+FALLBACK_GEMINI_MODELS: List[str] = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash",
+]
 
 
 class GeminiGenerator:
@@ -34,15 +40,20 @@ class GeminiGenerator:
         api_key: Optional[str] = None,
         model_name: Optional[str] = None,
     ):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY", "").strip()
-        self.model_name = model_name or os.getenv("GEMINI_MODEL_NAME", DEFAULT_GEMINI_MODEL)
+        raw_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY", "")
+        self.api_key = raw_key.strip()
+        self.model_name = (model_name or os.getenv("GEMINI_MODEL_NAME", DEFAULT_GEMINI_MODEL)).strip()
         self._client = None
 
-        if self.api_key:
+        if self.is_configured():
             try:
                 from google import genai
-                self._client = genai.Client(api_key=self.api_key)
-            except Exception as err:
+                from google.genai import types
+                self._client = genai.Client(
+                    api_key=self.api_key,
+                    http_options=types.HttpOptions(timeout=15000),
+                )
+            except Exception:
                 self._client = None
 
     def is_configured(self) -> bool:
@@ -122,29 +133,39 @@ class GeminiGenerator:
             "--- ASSISTANT RESPONSE ---"
         )
 
-        try:
-            response = self._client.models.generate_content(
-                model=self.model_name,
-                contents=prompt,
-            )
-            answer_text = response.text if hasattr(response, "text") and response.text else "No response generated."
-            return {
-                "answer": answer_text,
-                "sources": retrieved_questions,
-                "is_mock_or_unconfigured": False,
-            }
-        except Exception as err:
-            err_msg = str(err).replace(self.api_key, "[REDACTED]") if self.api_key else str(err)
-            fallback = (
-                f"**Generation Error:** An error occurred while communicating with Gemini API: `{err_msg}`\n\n"
-                f"The retrieval system still located **{len(retrieved_questions)}** relevant questions from your dataset:"
-            )
-            return {
-                "answer": fallback,
-                "sources": retrieved_questions,
-                "is_mock_or_unconfigured": True,
-                "error": err_msg,
-            }
+        candidate_models: List[str] = []
+        if self.model_name:
+            candidate_models.append(self.model_name)
+        for fallback_model in FALLBACK_GEMINI_MODELS:
+            if fallback_model not in candidate_models:
+                candidate_models.append(fallback_model)
+
+        last_err_msg = "Unknown error"
+        for current_model in candidate_models:
+            try:
+                response = self._client.models.generate_content(
+                    model=current_model,
+                    contents=prompt,
+                )
+                answer_text = response.text if hasattr(response, "text") and response.text else "No response generated."
+                return {
+                    "answer": answer_text,
+                    "sources": retrieved_questions,
+                    "is_mock_or_unconfigured": False,
+                }
+            except Exception as err:
+                last_err_msg = str(err).replace(self.api_key, "[REDACTED]") if self.api_key else str(err)
+
+        fallback = (
+            f"**Generation Error:** An error occurred while communicating with Gemini API: `{last_err_msg}`\n\n"
+            f"The retrieval system still located **{len(retrieved_questions)}** relevant questions from your dataset:"
+        )
+        return {
+            "answer": fallback,
+            "sources": retrieved_questions,
+            "is_mock_or_unconfigured": True,
+            "error": last_err_msg,
+        }
 
     def generate_response(
         self,
